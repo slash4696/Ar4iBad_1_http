@@ -147,6 +147,14 @@ img { display: block; }
 .form-submit { width: 100%; }
 .form-feedback { min-height: 18px; margin: -12px 0 0; font-size: 11px; color: var(--acid); }
 .form-feedback.error { color: #ff9388; }
+.telegram-cta { display: grid; gap: 24px; padding: 34px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.03); }
+.telegram-cta__button svg { width: 18px; height: 18px; flex: 0 0 auto; }
+.telegram-cta__hint { color: #a3aaa5; font-size: 12px; line-height: 1.7; }
+.telegram-cta__hint strong { color: var(--acid); font-weight: 700; }
+.telegram-cta__steps { padding: 20px 0; margin: 0; border-top: 1px solid rgba(255,255,255,.14); border-bottom: 1px solid rgba(255,255,255,.14); list-style: none; }
+.telegram-cta__steps li { display: flex; align-items: center; gap: 16px; padding: 7px 0; font-size: 12px; color: #d3d8d2; }
+.telegram-cta__steps li span { font: 10px var(--font-mono); color: #8c9a57; }
+.telegram-cta .fine-print a { color: var(--acid); text-decoration: underline; text-underline-offset: 3px; }
 .site-footer { min-height: 154px; padding: 34px 5.4vw; display: grid; grid-template-columns: 1fr 1.1fr 1.4fr auto; align-items: center; gap: 26px; background: var(--ink); border-top: 1px solid var(--line); }
 .site-footer p { margin: 0; color: #87908a; font-size: 10px; line-height: 1.65; }
 .site-footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
@@ -314,6 +322,7 @@ img { display: block; }
   .order-price { margin: 25px 0 32px; }
   .order-price strong { font-size: 28px; }
   .lead-form { gap: 18px; }
+  .telegram-cta { margin-top: 36px; padding: 24px; gap: 18px; }
   .site-footer { padding: 27px 23px 31px; min-height: 0; grid-template-columns: 1fr 1fr; gap: 22px 12px; }
   .site-footer p { font-size: 9px; }
   .site-footer nav { grid-column: 1 / -1; gap: 9px 16px; }
