@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { FormEvent, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import BrandLink from "@/components/BrandLink";
 import { site } from "@/lib/site";
 
@@ -50,9 +50,6 @@ export default function PortfolioExperience() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [sessionSlide, setSessionSlide] = useState(0);
-  const [formState, setFormState] = useState<"idle" | "sending" | "sent" | "error">("idle");
-  const [formMessage, setFormMessage] = useState("");
-  const [telegramConsent, setTelegramConsent] = useState(false);
 
   useEffect(() => {
     const nodes = Array.from(document.querySelectorAll<HTMLElement>(".reveal"));
@@ -85,39 +82,6 @@ export default function PortfolioExperience() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [lightbox]);
-
-  async function submitRequest(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setFormState("sending");
-    setFormMessage("");
-    const form = event.currentTarget;
-    const formData = new FormData(form);
-    const payload = Object.fromEntries(formData.entries());
-    payload.telegramConsent = telegramConsent ? "on" : "";
-    try {
-      const response = await fetch("/api/leads", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      if (!response.ok) {
-        const result = await response.json().catch(() => null) as { error?: string } | null;
-        throw new Error(result?.error || "Не удалось сохранить заявку.");
-      }
-      const result = await response.json().catch(() => null) as { telegram?: string } | null;
-      form.reset();
-      setTelegramConsent(false);
-      setFormState("sent");
-      setFormMessage(result?.telegram === "sent"
-        ? "Заявка сохранена, уведомление отправлено автору в Telegram. Спасибо!"
-        : result?.telegram === "not_configured" || result?.telegram === "failed"
-          ? "Заявка сохранена в базе, но уведомление в Telegram пока не настроено."
-          : "Заявка сохранена. Спасибо — скоро свяжусь с тобой.");
-    } catch (error) {
-      setFormState("error");
-      setFormMessage(error instanceof Error ? error.message : "Не удалось сохранить заявку.");
-    }
-  }
 
   const closeMenu = () => setMenuOpen(false);
   const activeImage = lightbox === null ? null : gallery[lightbox];
@@ -215,8 +179,8 @@ export default function PortfolioExperience() {
               <li><span>02</span> Выбери локации и ракурсы</li>
               <li><span>03</span> Получи 10 обработанных фото</li>
             </ul>
-            <a className="button button--lime" href="#order">Заказать за 490 ₽ <span aria-hidden="true">↗</span></a>
-            <p className="fine-print">Пока оплата не подключена — это заявка, никаких списаний.</p>
+            <a className="button button--lime" href={site.telegramBotUrl} target="_blank" rel="noreferrer">Заказать за 490 ₽ <span aria-hidden="true">↗</span></a>
+            <p className="fine-print">Оплата принимается прямо в Telegram-боте — безопасно и без лишних переходов.</p>
           </div>
           <div className="session-photo reveal">
             <Image src={sessionImage.src} alt={`Пример нейрофотосессии: ${sessionImage.title.toLowerCase()}`} fill sizes="(max-width: 800px) 100vw, 44vw" unoptimized style={{ objectFit: "contain" }} />
@@ -239,21 +203,22 @@ export default function PortfolioExperience() {
           <div className="order-copy reveal">
             <div className="section-index section-index--light"><span>04</span><span className="index-rule" /> Начнём с идеи</div>
             <h2>Расскажи,<br />какой образ<br /><em>хочешь увидеть.</em></h2>
-            <p>Оставь контакт и пожелания. Я отвечу и помогу согласовать 10 фото в выбранных локациях и ракурсах.</p>
+            <p>Заявки принимаются в Telegram-боте: напиши пожелания, согласуем локации и ракурсы, там же оплатишь нейрофотосессию — 10 обработанных кадров.</p>
             <div className="order-price"><strong>490 ₽</strong><span>нейрофотосессия</span></div>
           </div>
-          <form className="lead-form reveal" onSubmit={submitRequest}>
-            <label>Как к тебе обращаться<input name="name" autoComplete="name" maxLength={120} required placeholder="Имя" /></label>
-            <label>Куда ответить<input name="contact" autoComplete="tel" maxLength={180} required placeholder="Телефон или @ник в мессенджере" /></label>
-            <label>Какой образ хочется создать?<textarea name="message" maxLength={1200} rows={3} placeholder="Можно в двух словах — обсудим детали позже" /></label>
-            <label className="honeypot" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
-            <label className="consent"><input type="checkbox" name="consent" required /><span>Согласен на обработку данных для ответа на заявку. <Link href="/privacy" target="_blank">Подробнее</Link></span></label>
-            <label className="consent"><input type="checkbox" checked={telegramConsent} onChange={(event) => setTelegramConsent(event.target.checked)} /><span>Согласен передать копию заявки в Telegram автору сайта для уведомления. <Link href="/privacy" target="_blank">Подробнее</Link></span></label>
-            <button className="button button--lime form-submit" type="submit" disabled={formState === "sending"}>{formState === "sending" ? "Отправляю…" : "Отправить заявку"}<span aria-hidden="true">↗</span></button>
-            <p className={`form-feedback ${formState}`} role="status" aria-live="polite">
-              {formMessage}
-            </p>
-          </form>
+          <div className="telegram-cta reveal">
+            <a className="button button--lime telegram-cta__button" href={site.telegramBotUrl} target="_blank" rel="noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 4.5 18.8 19c-.2 1-.9 1.3-1.7.8l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.8L17.6 6c.4-.3-.1-.5-.6-.2L7.4 12.2l-4.7-1.5c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.5Z" /></svg>
+              Открыть бота и оставить заявку <span aria-hidden="true">↗</span>
+            </a>
+            <p className="telegram-cta__hint">Перейдёт в Telegram: <strong>{site.telegramBotUsername}</strong>. Нажми «Начать» — бот проведёт тебя по всем шагам: от фото-исходников до оплаты.</p>
+            <ul className="telegram-cta__steps">
+              <li><span>01</span> Открой бота по ссылке и нажми «Начать»</li>
+              <li><span>02</span> Пришли свои фото и опиши желаемый образ</li>
+              <li><span>03</span> Оплати 490 ₽ прямо в боте и получи 10 кадров</li>
+            </ul>
+            <p className="fine-print">Не хочешь в Telegram? Напиши или позвони: <a href={`tel:${site.phoneHref}`}>{site.phone}</a>.</p>
+          </div>
         </div>
       </section>
 
@@ -264,6 +229,7 @@ export default function PortfolioExperience() {
           <a href={site.vkUrl} target="_blank" rel="noreferrer"><svg className="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.3 7.2h3.1c.2 4.1 1.9 5.8 3.2 6.2V7.2h2.9v3.5c1.3-.2 2.7-1.8 3.2-3.5h2.9a8.2 8.2 0 0 1-2.9 4.8c1.2.6 2.8 2.1 3.7 4.8h-3.2c-.6-1.6-2.1-3.1-3.7-3.3v3.3h-.4c-5.1 0-8-3.5-8.8-9.6Z" /></svg>ВКонтакте ↗</a>
           <a href={site.instagramUrl} target="_blank" rel="noreferrer"><svg className="social-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" strokeWidth="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="1.8"/><circle cx="17.7" cy="6.6" r="1.1" fill="currentColor"/></svg>{site.instagramHandle}<sup>*</sup> ↗</a>
           <a href={`tel:${site.phoneHref}`}>тел: {site.phone}</a>
+          <a href={site.telegramBotUrl} target="_blank" rel="noreferrer">Telegram-бот ↗</a>
           <Link href="/auth">Личный кабинет</Link><Link href="/admin">Админ-панель</Link><Link href="/privacy">Политика данных</Link>
         </nav>
         <small className="social-disclaimer">* Instagram принадлежит Meta Platforms Inc., признанной экстремистской организацией, деятельность которой запрещена в России.</small>
