@@ -1,6 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, open, rm } from "node:fs/promises";
-import path from "node:path";
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
 import { getTelegramUserFromRequest, readBoundedRequest, saveTelegramUser, telegramErrorResponse, TelegramAuthError } from "@/lib/telegram";
@@ -8,9 +6,9 @@ import { getTelegramUserFromRequest, readBoundedRequest, saveTelegramUser, teleg
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const maxRequestBytes = 32 * 1024 * 1024;
-const maxTotalPhotoBytes = 30 * 1024 * 1024;
-const maxPhotoBytes = 12 * 1024 * 1024;
+const maxRequestBytes = 4 * 1024 * 1024 + 64 * 1024;
+const maxTotalPhotoBytes = 4 * 1024 * 1024;
+const maxPhotoBytes = 4 * 1024 * 1024;
 
 export async function GET(request: Request) {
   try {
@@ -69,7 +67,6 @@ async function notifyOwner(order: { id: string; name: string; userId: string; us
 }
 
 export async function POST(request: Request) {
-  const filesOnDisk: string[] = [];
   try {
     const user = getTelegramUserFromRequest(request);
     const boundedRequest = await readBoundedRequest(request, maxRequestBytes);
@@ -100,10 +97,10 @@ export async function POST(request: Request) {
     const images: { id: string; filename: string; contentType: string; bytes: Uint8Array }[] = [];
     for (const entry of selectedFiles) {
       if (!(entry instanceof File) || entry.size < 1 || entry.size > maxPhotoBytes) {
-        throw new TelegramAuthError("Каждая фотография должна весить не больше 12 МБ.", 413);
+        throw new TelegramAuthError("Каждая фотография должна весить не больше 4 МБ.", 413);
       }
       totalBytes += entry.size;
-      if (totalBytes > maxTotalPhotoBytes) throw new TelegramAuthError("Общий размер фотографий должен быть не больше 30 МБ.", 413);
+      if (totalBytes > maxTotalPhotoBytes) throw new TelegramAuthError("Общий размер фотографий должен быть не больше 4 МБ.", 413);
       const bytes = new Uint8Array(await entry.arrayBuffer());
       const extension = imageExtension(entry.type, bytes);
       if (!extension) throw new TelegramAuthError("Поддерживаются только настоящие фотографии JPEG, PNG и WebP.", 415);
@@ -111,21 +108,6 @@ export async function POST(request: Request) {
     }
 
     const orderId = randomUUID();
-    const storageRoot = path.join(process.env.PRIVATE_MEDIA_DIR || path.join(process.cwd(), "uploads", "telegram"));
-    const userDirectory = path.join(storageRoot, user.id);
-    await mkdir(userDirectory, { recursive: true });
-    for (const image of images) {
-      const filename = image.filename;
-      const absolutePath = path.join(userDirectory, filename);
-      const file = await open(absolutePath, "wx");
-      filesOnDisk.push(absolutePath);
-      try {
-        await file.writeFile(image.bytes);
-      } finally {
-        await file.close();
-      }
-    }
-
     const client = await pool.connect();
     let clientName = user.firstName;
     let priceRub = 490;
@@ -151,9 +133,9 @@ export async function POST(request: Request) {
       );
       for (const image of images) {
         await client.query(
-          `INSERT INTO telegram_uploads (id, telegram_id, storage_key, content_type, size_bytes, order_id)
-           VALUES ($1, $2, $3, $4, $5, $6)`,
-          [image.id, user.id, `${user.id}/${image.filename}`, image.contentType, image.bytes.byteLength, orderId],
+          `INSERT INTO telegram_uploads (id, telegram_id, storage_key, content_type, size_bytes, order_id, photo_data)
+           VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+          [image.id, user.id, `${user.id}/${image.filename}`, image.contentType, image.bytes.byteLength, orderId, Buffer.from(image.bytes)],
         );
       }
       await client.query("COMMIT");
@@ -177,7 +159,6 @@ export async function POST(request: Request) {
       { status: 201, headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
-    await Promise.all(filesOnDisk.map((filename) => rm(filename, { force: true }).catch(() => undefined)));
     return telegramErrorResponse(error);
   }
 }

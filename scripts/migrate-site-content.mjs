@@ -41,8 +41,8 @@ try {
     );
 
     ALTER TABLE telegram_orders ADD COLUMN IF NOT EXISTS consent_at TIMESTAMPTZ;
-    UPDATE telegram_orders SET consent_at = created_at WHERE consent_at IS NULL;
-    ALTER TABLE telegram_orders ALTER COLUMN consent_at SET NOT NULL;
+
+
     ALTER TABLE telegram_orders ADD COLUMN IF NOT EXISTS consent_version TEXT NOT NULL DEFAULT 'v1';
 
     CREATE INDEX IF NOT EXISTS telegram_orders_created_at_idx ON telegram_orders(created_at DESC);
@@ -58,6 +58,7 @@ try {
       order_id UUID REFERENCES telegram_orders(id) ON DELETE SET NULL
     );
 
+    ALTER TABLE telegram_uploads ADD COLUMN IF NOT EXISTS photo_data BYTEA;
     CREATE INDEX IF NOT EXISTS telegram_uploads_owner_idx ON telegram_uploads(telegram_id, created_at DESC);
   `);
   console.log("Site content table is ready.");

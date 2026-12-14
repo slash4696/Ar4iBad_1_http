@@ -200,15 +200,15 @@ export default function TelegramMiniApp({ priceRub, deliveredPhotos }: { priceRu
   function selectPhotos(event: ChangeEvent<HTMLInputElement>) {
     const selected = Array.from(event.currentTarget.files ?? []);
     const total = selected.reduce((sum, file) => sum + file.size, 0);
-    const invalid = selected.some((file) => !["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 12 * 1024 * 1024 || file.size === 0);
+    const invalid = selected.some((file) => !["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 4 * 1024 * 1024 || file.size === 0);
     if (selected.length < 1 || selected.length > 10) {
       setError("Выберите от 1 до 10 фотографий.");
       setPhotos([]);
     } else if (invalid) {
-      setError("Поддерживаются JPEG, PNG и WebP, до 12 МБ на фото.");
+      setError("Поддерживаются JPEG, PNG и WebP, до 4 МБ на фото.");
       setPhotos([]);
-    } else if (total > 30 * 1024 * 1024) {
-      setError("Общий размер фотографий не должен превышать 30 МБ.");
+    } else if (total > 4 * 1024 * 1024) {
+      setError("Общий размер фотографий не должен превышать 4 МБ.");
       setPhotos([]);
     } else {
       setError("");
@@ -273,7 +273,7 @@ export default function TelegramMiniApp({ priceRub, deliveredPhotos }: { priceRu
         <form className="miniapp-form" onSubmit={submitOrder}>
           <label className="mini-upload">
             <span className="mini-upload-mark" aria-hidden="true">＋</span>
-            <span><strong>{photos.length ? `Выбрано фото: ${photos.length}` : "Добавить исходные фото"}</strong><small>JPEG, PNG или WebP · до 12 МБ каждое · общий размер до 30 МБ</small></span>
+            <span><strong>{photos.length ? `Выбрано фото: ${photos.length}` : "Добавить исходные фото"}</strong><small>JPEG, PNG или WebP · до 4 МБ каждое · общий размер до 4 МБ</small></span>
             <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={selectPhotos} />
           </label>
           {photos.length > 0 && <ul className="mini-file-list">{photos.map((file, index) => <li key={`${file.name}-${file.size}-${index}`}>{file.name}<small>{(file.size / 1024 / 1024).toFixed(1)} МБ</small></li>)}</ul>}

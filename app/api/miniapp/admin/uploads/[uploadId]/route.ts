@@ -18,8 +18,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ uplo
       return new NextResponse("Not found", { status: 404 });
     }
 
-    const { rows } = await pool.query<{ storage_key: string; content_type: string }>(
-      "SELECT storage_key, content_type FROM telegram_uploads WHERE id = $1 LIMIT 1",
+    const { rows } = await pool.query<{ storage_key: string; content_type: string; photo_data: Buffer | null }>(
+      "SELECT storage_key, content_type, photo_data FROM telegram_uploads WHERE id = $1 LIMIT 1",
       [uploadId],
     );
     const asset = rows[0];
@@ -29,8 +29,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ uplo
     const root = path.resolve(process.env.PRIVATE_MEDIA_DIR || path.join(process.cwd(), "uploads", "telegram"));
     const filename = path.resolve(root, ...asset.storage_key.split("/"));
     if (!filename.startsWith(`${root}${path.sep}`)) return new NextResponse("Not found", { status: 404 });
-    const bytes = await readFile(filename);
-    return new NextResponse(bytes, {
+    const bytes = asset.photo_data ?? await readFile(filename);
+    return new NextResponse(new Uint8Array(bytes), {
       headers: {
         "Content-Type": mediaTypes[asset.storage_key.split(".").at(-1)?.toLowerCase() ?? ""] ?? asset.content_type,
         "Content-Length": String(bytes.byteLength),
