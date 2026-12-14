@@ -8,6 +8,7 @@ export const site = {
   vkUrl: "https://vk.com/ismagiclove",
   instagramUrl: "https://www.instagram.com/ismagiclover/",
   instagramHandle: "@ismagiclover",
+  telegramBotUrl: "https://t.me/Ar4iBad_bot?start=site",
   service: {
     title: "Нейрофотосессия",
     price: 490,

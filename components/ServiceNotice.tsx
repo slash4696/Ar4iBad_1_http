@@ -9,7 +9,7 @@ export default function ServiceNotice({ title, children }: { title: string; chil
         <p className="session-label"><span className="signal-dot" /> Сервис ещё настраивается</p>
         <h1>{title}</h1>
         <p>{children}</p>
-        <div className="dashboard-actions"><Link className="button button--lime" href="/auth">Вход и регистрация <span aria-hidden="true">↗</span></Link><Link className="button button--outline" href="/">На главную</Link></div>
+        <div className="dashboard-actions"><Link className="button button--lime" href="/auth">Вход администратора <span aria-hidden="true">↗</span></Link><Link className="button button--outline" href="/">На главную</Link></div>
       </section>
     </main>
   );

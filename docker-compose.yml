@@ -26,6 +26,9 @@ services:
     command: ["sh", "-c", "pnpm db:migrate && node server.js"]
     ports:
       - "3000:3000"
+    volumes:
+      - portfolio_uploads:/app/uploads
 
 volumes:
   portfolio_db:
+  portfolio_uploads:

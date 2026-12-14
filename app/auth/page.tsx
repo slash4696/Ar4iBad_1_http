@@ -1,7 +1,7 @@
 import AuthForm from "@/components/AuthForm";
 import { pool } from "@/lib/db";
 
-export const metadata = { title: "Личный кабинет — ISMAGIC Ar4i Frame" };
+export const metadata = { title: "Вход в админ-панель — ISMAGIC Ar4i Frame" };
 export const dynamic = "force-dynamic";
 
 export default async function AuthPage() {

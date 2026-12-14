@@ -4,12 +4,13 @@
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
     "start": "node scripts/start-standalone.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "db:migrate": "auth migrate && node scripts/migrate-leads.mjs"
+    "db:migrate": "auth migrate && node scripts/migrate-site-content.mjs",
+    "admin:create": "node scripts/create-admin.mjs"
   },
   "dependencies": {
     "auth": "^1.7.7",

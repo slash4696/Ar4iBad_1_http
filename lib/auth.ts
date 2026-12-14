@@ -10,6 +10,7 @@ export const auth = betterAuth({
   database: pool,
   emailAndPassword: {
     enabled: true,
+    disableSignUp: true,
     minPasswordLength: 10,
   },
   user: {
