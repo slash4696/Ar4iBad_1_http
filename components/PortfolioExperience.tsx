@@ -174,7 +174,7 @@ export default function PortfolioExperience({ content }: { content: SiteContent 
           <a href={content.vkUrl} target="_blank" rel="noreferrer"><svg className="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.3 7.2h3.1c.2 4.1 1.9 5.8 3.2 6.2V7.2h2.9v3.5c1.3-.2 2.7-1.8 3.2-3.5h2.9a8.2 8.2 0 0 1-2.9 4.8c1.2.6 2.8 2.1 3.7 4.8h-3.2c-.6-1.6-2.1-3.1-3.7-3.3v3.3h-.4c-5.1 0-8-3.5-8.8-9.6Z" /></svg>ВКонтакте ↗</a>
           <a href={content.instagramUrl} target="_blank" rel="noreferrer"><svg className="social-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" strokeWidth="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="1.8"/><circle cx="17.7" cy="6.6" r="1.1" fill="currentColor"/></svg>{content.instagramHandle}<sup>*</sup> ↗</a>
           <a href={`tel:${content.phone.replace(/[^+\d]/g, "")}`}>тел: {content.phone}</a>
-          <Link href="/admin">Админ-панель</Link><Link href="/privacy">Политика данных</Link>
+          <Link href="/privacy">Политика данных</Link>
         </nav>
         <small className="social-disclaimer">* Instagram принадлежит Meta Platforms Inc., признанной экстремистской организацией, деятельность которой запрещена в России.</small>
         <span className="copyright">© 2026</span>

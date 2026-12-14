@@ -9,8 +9,8 @@
     "start": "node scripts/start-standalone.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "db:migrate": "auth migrate && node scripts/migrate-site-content.mjs",
-    "admin:create": "node scripts/create-admin.mjs"
+    "db:migrate": "node scripts/migrate-site-content.mjs",
+    "bot:configure": "node scripts/configure-bot.mjs"
   },
   "dependencies": {
     "auth": "^1.7.7",
