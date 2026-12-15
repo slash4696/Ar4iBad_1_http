@@ -20,3 +20,14 @@ await telegram("setChatMenuButton", { menu_button: { type: "web_app", text: "–û—
 const menu = await telegram("getChatMenuButton");
 if (menu.type !== "web_app" || menu.web_app?.url !== appUrl.href) throw new Error("Bot menu verification failed.");
 console.log("Bot menu verified for @" + me.username);
+const { createHmac } = await import("node:crypto");
+const hookUrl = new URL("/api/telegram/webhook", appUrl).href;
+const previous = await telegram("getWebhookInfo");
+if (previous.url && previous.url !== hookUrl) {
+  console.log("Existing webhook preserved on " + new URL(previous.url).hostname);
+} else {
+  const secret = createHmac("sha256", token).update("ismagic:webhook:v1").digest("hex");
+  await telegram("setWebhook", { url: hookUrl, secret_token: secret, allowed_updates: ["message"] });
+  if ((await telegram("getWebhookInfo")).url !== hookUrl) throw new Error("Webhook verification failed.");
+  console.log("Webhook verified for /start");
+}
