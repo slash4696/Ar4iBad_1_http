@@ -15,7 +15,7 @@ export async function GET(request: Request) {
     requireAdmin(request);
     const { rows } = await pool.query(
       `SELECT o.id::text, o.telegram_id::text AS "telegramId", o.wishes,
-         o.price_rub AS "priceRub", o.photo_count AS "photoCount", o.status,
+         o.price_rub AS "priceRub", o.price_stars AS "priceStars", o.photo_count AS "photoCount", o.status,
          o.created_at AS "createdAt", u.first_name AS "firstName", u.last_name AS "lastName",
          u.username, COALESCE(json_agg(json_build_object('id', p.id::text, 'contentType', p.content_type))
            FILTER (WHERE p.id IS NOT NULL), '[]'::json) AS photos
@@ -54,12 +54,12 @@ export async function PATCH(request: Request) {
     const allowedStatuses = payload.action === "confirm" ? ["awaiting_confirmation"] : ["awaiting_confirmation", "awaiting_payment"];
     const result = await pool.query<{ id: string; status: string }>(
       `UPDATE telegram_orders SET status = $1, updated_at = NOW()
-       WHERE id = $2 AND status = ANY($3::text[])
+       WHERE id = $2 AND status = ANY($3::text[]) AND (checkout_id IS NULL OR checkout_at < now()-interval '15 minutes')
        RETURNING id::text, status`,
       [targetStatus, payload.orderId, allowedStatuses],
     );
     if (!result.rowCount) throw new TelegramAuthError("Заказ уже обработан или не найден.", 409);
-    return NextResponse.json({ order: result.rows[0], paymentEnabled: false }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ order: result.rows[0], paymentEnabled: true }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     return telegramErrorResponse(error);
   }

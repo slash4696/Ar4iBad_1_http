@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
+import { site } from "@/lib/site";
 import BrandLink from "@/components/BrandLink";
 import type { SiteContent } from "@/lib/site-content";
 
@@ -136,7 +137,7 @@ export default function PortfolioExperience({ content }: { content: SiteContent 
           <div className="session-copy reveal">
             <p className="session-label"><span className="signal-dot" /> Первый продукт</p>
             <h2>{content.sessionTitle1}<br /><em>{content.sessionTitle2}</em></h2>
-            <p className="session-description">{content.sessionDescription}</p>
+            <p className="session-description">{content.sessionDescription} Стоимость — {site.service.priceStars} Telegram Stars.</p>
             <ul className="session-details">
               <li><span>01</span> Обсудим образ и настроение</li>
               <li><span>02</span> Согласуем локации и ракурсы</li>

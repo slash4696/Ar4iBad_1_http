@@ -10,7 +10,7 @@ export default async function MiniAppPage() {
   return (
     <>
       <Script src="https://telegram.org/js/telegram-web-app.js" strategy="beforeInteractive" />
-      <TelegramMiniApp priceRub={content.productPrice} deliveredPhotos={content.deliveredPhotos} />
+      <TelegramMiniApp deliveredPhotos={content.deliveredPhotos} />
     </>
   );
 }

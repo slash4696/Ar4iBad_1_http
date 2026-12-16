@@ -1,12 +1,13 @@
 "use client";
 
+import { site } from "@/lib/site";
 import Link from "next/link";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent, type FormEvent } from "react";
 
 declare global {
   interface Window {
-    Telegram?: { WebApp?: { initData: string; ready: () => void; expand: () => void } };
+    Telegram?: { WebApp?: { openInvoice: (url: string, callback: (status: string) => void) => void; initData: string; ready: () => void; expand: () => void } };
   }
 }
 
@@ -20,12 +21,17 @@ type AdminOrder = {
   username: string | null;
   wishes: string;
   priceRub: number;
+  priceStars: number | null;
   photoCount: number;
   status: OrderStatus;
   createdAt: string;
   photos: Photo[];
 };
-type ClientOrder = { id: string; status: OrderStatus; priceRub: number; photoCount: number; createdAt: string };
+type ClientOrder = { id: string; status: OrderStatus; priceRub: number; priceStars: number | null; photoCount: number; createdAt: string };
+
+function formatOrderPrice(order: Pick<ClientOrder, "priceRub" | "priceStars">) {
+  return order.priceStars == null ? `${order.priceRub} ₽` : `${order.priceStars} ⭐`;
+}
 
 const botUrl = "https://t.me/Ar4iBad_bot?start=miniapp";
 const subscribeTelegram = () => () => undefined;
@@ -104,7 +110,7 @@ function OrderReview({ order, initData, onAction }: { order: AdminOrder; initDat
         <div><strong>{name || "Пользователь Telegram"}</strong><small>{order.username ? `@${order.username}` : `ID ${order.telegramId}`}</small></div>
         <span className={`mini-status mini-status--${order.status}`}>{statusLabels[order.status]}</span>
       </div>
-      <p className="mini-order-meta">{formatDate(order.createdAt)} · {order.photoCount} фото · {order.priceRub} ₽</p>
+      <p className="mini-order-meta">{formatDate(order.createdAt)} · {order.photoCount} фото · {formatOrderPrice(order)}</p>
       {order.wishes && <p className="mini-order-wishes">{order.wishes}</p>}
       <button className="mini-text-button" type="button" onClick={togglePhotos} disabled={loadingPhotos}>
         {loadingPhotos ? "Загружаю закрытые фото…" : photosVisible ? "Скрыть фото" : `Посмотреть фото (${order.photos.length})`}
@@ -114,13 +120,13 @@ function OrderReview({ order, initData, onAction }: { order: AdminOrder; initDat
         <button type="button" className="button button--lime" onClick={() => changeStatus("confirm")} disabled={working}>Подтвердить заказ</button>
         <button type="button" className="mini-cancel" onClick={() => changeStatus("cancel")} disabled={working}>Отменить</button>
       </div>}
-      {order.status === "awaiting_payment" && <p className="mini-payment-note">Заказ подтверждён. Реальная оплата пока не подключена.</p>}
+      {order.status === "awaiting_payment" && <p className="mini-payment-note">Заказ подтверждён. Клиент может открыть счёт в разделе «Мои заказы».</p>}
       {error && <p className="mini-error" role="alert">{error}</p>}
     </article>
   );
 }
 
-export default function TelegramMiniApp({ priceRub, deliveredPhotos }: { priceRub: number; deliveredPhotos: number }) {
+export default function TelegramMiniApp({ deliveredPhotos }: { deliveredPhotos: number }) {
   const webApp = useSyncExternalStore(subscribeTelegram, getTelegramSnapshot, getTelegramServerSnapshot);
   const initData = webApp?.initData ?? "";
   const insideTelegram = Boolean(initData);
@@ -140,12 +146,23 @@ export default function TelegramMiniApp({ priceRub, deliveredPhotos }: { priceRu
   const [adminError, setAdminError] = useState("");
   const [adminLoading, setAdminLoading] = useState(false);
 
+  const [paymentError, setPaymentError] = useState("");
   const loadClientOrders = useCallback(async (data: string) => {
     const response = await fetch("/api/miniapp/orders", { headers: { Authorization: `tma ${data}` }, cache: "no-store" });
     if (!response.ok) return;
     const result = await response.json() as { orders: ClientOrder[] };
     setClientOrders(result.orders);
   }, []);
+
+  async function pay(orderId: string) {
+    setPaymentError("");
+    try {
+      const response = await fetch("/api/miniapp/orders/" + orderId + "/invoice",{method:"POST",headers:{Authorization:"tma "+initData}});
+      const data = await response.json();
+      if (!response.ok) throw Error(data.error || "Не удалось открыть счёт.");
+      webApp?.openInvoice(data.url, () => { void loadClientOrders(initData); });
+    } catch (error) { setPaymentError(error instanceof Error ? error.message : "Ошибка открытия счёта."); }
+  }
 
   const loadAdminOrders = useCallback(async (data: string) => {
     if (!data) return;
@@ -253,7 +270,7 @@ export default function TelegramMiniApp({ priceRub, deliveredPhotos }: { priceRu
     <main className="miniapp-screen">
       <header className="miniapp-header">
         <Link className="wordmark" href="/" aria-label="ISMAGIC Ar4i Frame — на главную"><span className="brand-main">ISMAGIC</span><span className="brand-mark" aria-hidden="true">✳</span><span className="brand-sub">AR4I FRAME</span></Link>
-        <span>НЕЙРОФОТОСЕССИЯ · {priceRub} ₽</span>
+        <span>НЕЙРОФОТОСЕССИЯ · {site.service.priceStars} ⭐</span>
       </header>
       <section className="miniapp-intro">
         <p className="session-label"><span className="signal-dot" /> {userName ? `Привет, ${userName}` : "ТВОИ ФОТО · ТВОЙ ОБРАЗ"}</p>
@@ -282,15 +299,16 @@ export default function TelegramMiniApp({ priceRub, deliveredPhotos }: { priceRu
             <small>{wishes.length}/1000</small>
           </label>
           <label className="consent mini-consent"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} /><span>Согласен на обработку Telegram ID, имени, пожеланий и загруженных фотографий для подготовки заказа. <Link href="/privacy" target="_blank" rel="noreferrer">Условия и контакты</Link></span></label>
-          <p className="mini-payment-note">Цена — {priceRub} ₽ за {deliveredPhotos} готовых кадров. После проверки автор подтвердит заказ; онлайн-оплата пока не подключена.</p>
+          <p className="mini-payment-note">Цена — {site.service.priceStars} ⭐ за {deliveredPhotos} готовых кадров. После проверки автор подтвердит заказ; счёт появится в разделе «Мои заказы».</p>
           {error && <p className="mini-error" role="alert">{error}</p>}
           {message && <p className="mini-success" role="status">{message}</p>}
           <button className="button button--lime mini-submit" type="submit" disabled={busy || starting}>{busy ? "Сохраняю фото и заказ…" : "Отправить автору"}<span aria-hidden="true">↗</span></button>
         </form>
 
         <section className="mini-history">
-          <div className="mini-section-heading"><h2>Мои заказы</h2><span>{clientOrders.length}</span></div>
-          {clientOrders.length === 0 ? <p className="mini-empty">Здесь появится статус отправленного заказа.</p> : <ul>{clientOrders.map((order) => <li key={order.id}><span><strong>{statusLabels[order.status]}</strong><small>{formatDate(order.createdAt)} · {order.photoCount} исходных фото</small></span><b>{order.priceRub} ₽</b></li>)}</ul>}
+          {paymentError && <p role="alert">{paymentError}</p>}
+          <div className="mini-section-heading"><h2>Мои заказы</h2><button type="button" onClick={() => void loadClientOrders(initData)}>Обновить</button><span>{clientOrders.length}</span></div>
+          {clientOrders.length === 0 ? <p className="mini-empty">Здесь появится статус отправленного заказа.</p> : <ul>{clientOrders.map((order) => <li key={order.id}><span><strong>{statusLabels[order.status]}</strong><small>{formatDate(order.createdAt)} · {order.photoCount} исходных фото</small></span><b>{formatOrderPrice(order)}</b>{order.status === "awaiting_payment" && order.priceStars && <button className="button button--lime" onClick={() => void pay(order.id)}>Оплатить {order.priceStars} ⭐</button>}</li>)}</ul>}
         </section>
 
         {isAdmin && <section className="mini-admin">
@@ -298,7 +316,7 @@ export default function TelegramMiniApp({ priceRub, deliveredPhotos }: { priceRu
           {adminError && <p className="mini-error" role="alert">{adminError}</p>}
           {!adminError && adminOrders.length === 0 && <p className="mini-empty">Заказов пока нет.</p>}
           <div className="mini-order-list">{adminOrders.map((order) => <OrderReview key={order.id} order={order} initData={initData} onAction={() => loadAdminOrders(initData)} />)}</div>
-          <p className="mini-payment-note">Подтверждение заказа только меняет его статус на «ждёт оплаты». Оплата пока отключена.</p>
+          <p className="mini-payment-note">После подтверждения клиент сможет оплатить заказ в Telegram Stars.</p>
         </section>}
       </>}
       <footer className="miniapp-footer"><Link href="/privacy">Обработка данных</Link><span>© ISMAGIC Ar4i Frame</span></footer>

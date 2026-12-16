@@ -13,3 +13,5 @@ data/
 /assets/photos/
 /sources/
 *.tsbuildinfo
+.tgcloud/
+tgcloud/lib/relay-secret.js

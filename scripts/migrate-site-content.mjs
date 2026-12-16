@@ -41,6 +41,15 @@ try {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
+ALTER TABLE telegram_orders ADD COLUMN IF NOT EXISTS price_stars integer CHECK(price_stars > 0);
+ALTER TABLE telegram_orders ADD COLUMN IF NOT EXISTS checkout_id text, ADD COLUMN IF NOT EXISTS checkout_at timestamptz;
+CREATE TABLE IF NOT EXISTS telegram_payments (
+ charge_id text PRIMARY KEY, order_id uuid NOT NULL REFERENCES telegram_orders(id), telegram_id bigint NOT NULL,
+ amount integer NOT NULL CHECK(amount > 0), disposition text NOT NULL CHECK(disposition IN ('accepted','refund_pending','refunded')),
+ created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS telegram_one_accepted_payment ON telegram_payments(order_id) WHERE disposition='accepted';
+
     ALTER TABLE telegram_orders ADD COLUMN IF NOT EXISTS consent_at TIMESTAMPTZ;
 
 

@@ -11,7 +11,7 @@ export const site = {
   telegramBotUrl: "https://t.me/Ar4iBad_bot?start=site",
   service: {
     title: "Нейрофотосессия",
-    price: 490,
+    priceStars: 250,
     photos: 10,
   },
 } as const;

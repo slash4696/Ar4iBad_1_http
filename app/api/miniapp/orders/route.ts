@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
+import { site } from "@/lib/site";
 import { pool } from "@/lib/db";
 import { getTelegramUserFromRequest, readBoundedRequest, saveTelegramUser, telegramErrorResponse, TelegramAuthError } from "@/lib/telegram";
 
@@ -14,7 +15,7 @@ export async function GET(request: Request) {
   try {
     const user = getTelegramUserFromRequest(request);
     const { rows } = await pool.query(
-      `SELECT id::text, status, price_rub AS "priceRub", photo_count AS "photoCount",
+      `SELECT id::text, status, price_rub AS "priceRub", price_stars AS "priceStars", photo_count AS "photoCount",
          created_at AS "createdAt"
        FROM telegram_orders WHERE telegram_id = $1
        ORDER BY created_at DESC LIMIT 20`,
@@ -127,9 +128,9 @@ export async function POST(request: Request) {
       const configuredPrice = Number(contentResult.rows[0]?.content?.productPrice);
       if (Number.isInteger(configuredPrice) && configuredPrice > 0 && configuredPrice <= 1_000_000) priceRub = configuredPrice;
       await client.query(
-        `INSERT INTO telegram_orders (id, telegram_id, wishes, price_rub, photo_count, consent_at, status)
-         VALUES ($1, $2, $3, $4, $5, NOW(), 'awaiting_confirmation')`,
-        [orderId, user.id, wishes, priceRub, images.length],
+        `INSERT INTO telegram_orders (id, telegram_id, wishes, price_rub, price_stars, photo_count, consent_at, status)
+         VALUES ($1, $2, $3, $4, $5, $6, NOW(), 'awaiting_confirmation')`,
+        [orderId, user.id, wishes, priceRub, site.service.priceStars, images.length],
       );
       for (const image of images) {
         await client.query(
@@ -155,7 +156,7 @@ export async function POST(request: Request) {
       photoCount: images.length,
     });
     return NextResponse.json(
-      { orderId, status: "awaiting_confirmation", priceRub, notified },
+      { orderId, status: "awaiting_confirmation", priceRub, priceStars: site.service.priceStars, notified },
       { status: 201, headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
