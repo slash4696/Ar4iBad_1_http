@@ -1,3 +1,4 @@
+import { databaseOptions } from "./database-options.mjs";
 import { Pool } from "pg";
 
 const globalForDb = globalThis as unknown as { portfolioPool?: Pool };
@@ -5,9 +6,9 @@ const globalForDb = globalThis as unknown as { portfolioPool?: Pool };
 export const pool =
   globalForDb.portfolioPool ??
   new Pool({
-    connectionString:
+    ...databaseOptions(
       process.env.DATABASE_URL ??
-      "postgresql://portfolio:portfolio@127.0.0.1:5432/portfolio",
+      "postgresql://portfolio:portfolio@127.0.0.1:5432/portfolio"),
     max: 10,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 3_000,
