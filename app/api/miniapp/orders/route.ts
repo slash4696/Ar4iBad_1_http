@@ -122,7 +122,7 @@ export async function POST(request: Request) {
       );
       if (recentOrders.rows[0]?.count >= 3) throw new TelegramAuthError("Подождите несколько минут перед следующей заявкой.", 429);
       const contentResult = await client.query<{ content: { productPrice?: unknown } }>(
-        "SELECT content FROM site_content WHERE id = 'home' FOR SHARE",
+        "SELECT content FROM site_content WHERE id = 'home'",
       );
       const configuredPrice = Number(contentResult.rows[0]?.content?.productPrice);
       if (Number.isInteger(configuredPrice) && configuredPrice > 0 && configuredPrice <= 1_000_000) priceRub = configuredPrice;
