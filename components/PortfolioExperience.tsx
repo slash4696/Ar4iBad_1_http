@@ -179,8 +179,8 @@ export default function PortfolioExperience() {
               <li><span>02</span> Выбери локации и ракурсы</li>
               <li><span>03</span> Получи 10 обработанных фото</li>
             </ul>
-            <a className="button button--lime" href={site.telegramBotUrl} target="_blank" rel="noreferrer">Заказать за 490 ₽ <span aria-hidden="true">↗</span></a>
-            <p className="fine-print">Оплата принимается прямо в Telegram-боте — безопасно и без лишних переходов.</p>
+            <a className="button button--lime" href="/order">Заказать за 490 ₽ <span aria-hidden="true">↗</span></a>
+            <p className="fine-print">Заказ оформляется на сайте. Оплата откроется на странице ЮKassa после запуска.</p>
           </div>
           <div className="session-photo reveal">
             <Image src={sessionImage.src} alt={`Пример нейрофотосессии: ${sessionImage.title.toLowerCase()}`} fill sizes="(max-width: 800px) 100vw, 44vw" unoptimized style={{ objectFit: "contain" }} />
@@ -203,21 +203,21 @@ export default function PortfolioExperience() {
           <div className="order-copy reveal">
             <div className="section-index section-index--light"><span>04</span><span className="index-rule" /> Начнём с идеи</div>
             <h2>Расскажи,<br />какой образ<br /><em>хочешь увидеть.</em></h2>
-            <p>Заявки принимаются в Telegram-боте: напиши пожелания, согласуем локации и ракурсы, там же оплатишь нейрофотосессию — 10 обработанных кадров.</p>
+            <p>Закажи на сайте нейрофотосессию: 10 обработанных кадров за 490 ₽.</p>
             <div className="order-price"><strong>490 ₽</strong><span>нейрофотосессия</span></div>
           </div>
           <div className="telegram-cta reveal">
-            <a className="button button--lime telegram-cta__button" href={site.telegramBotUrl} target="_blank" rel="noreferrer">
+            <a className="button button--lime telegram-cta__button" href="/order">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 4.5 18.8 19c-.2 1-.9 1.3-1.7.8l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.8L17.6 6c.4-.3-.1-.5-.6-.2L7.4 12.2l-4.7-1.5c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.5Z" /></svg>
-              Открыть бота и оставить заявку <span aria-hidden="true">↗</span>
+              Открыть страницу заказа <span aria-hidden="true">↗</span>
             </a>
-            <p className="telegram-cta__hint">Перейдёт в Telegram: <strong>{site.telegramBotUsername}</strong>. Нажми «Начать» — бот проведёт тебя по всем шагам: от фото-исходников до оплаты.</p>
+            <p className="telegram-cta__hint">После оплаты свяжемся по указанной электронной почте, чтобы согласовать исходники.</p>
             <ul className="telegram-cta__steps">
-              <li><span>01</span> Открой бота по ссылке и нажми «Начать»</li>
-              <li><span>02</span> Пришли свои фото и опиши желаемый образ</li>
-              <li><span>03</span> Оплати 490 ₽ прямо в боте и получи 10 кадров</li>
+              <li><span>01</span> Открой страницу заказа</li>
+              <li><span>02</span> Укажи электронную почту и открой форму ЮKassa</li>
+              <li><span>03</span> После подтверждения согласуем исходники</li>
             </ul>
-            <p className="fine-print">Не хочешь в Telegram? Напиши или позвони: <a href={`tel:${site.phoneHref}`}>{site.phone}</a>.</p>
+            <p className="fine-print">Есть вопросы? Напиши или позвони: <a href={`tel:${site.phoneHref}`}>{site.phone}</a>.</p>
           </div>
         </div>
       </section>
@@ -229,7 +229,7 @@ export default function PortfolioExperience() {
           <a href={site.vkUrl} target="_blank" rel="noreferrer"><svg className="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.3 7.2h3.1c.2 4.1 1.9 5.8 3.2 6.2V7.2h2.9v3.5c1.3-.2 2.7-1.8 3.2-3.5h2.9a8.2 8.2 0 0 1-2.9 4.8c1.2.6 2.8 2.1 3.7 4.8h-3.2c-.6-1.6-2.1-3.1-3.7-3.3v3.3h-.4c-5.1 0-8-3.5-8.8-9.6Z" /></svg>ВКонтакте ↗</a>
           <a href={site.instagramUrl} target="_blank" rel="noreferrer"><svg className="social-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" strokeWidth="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="1.8"/><circle cx="17.7" cy="6.6" r="1.1" fill="currentColor"/></svg>{site.instagramHandle}<sup>*</sup> ↗</a>
           <a href={`tel:${site.phoneHref}`}>тел: {site.phone}</a>
-          <a href={site.telegramBotUrl} target="_blank" rel="noreferrer">Telegram-бот ↗</a>
+          <a href="/order">Заказать ↗</a>
           <Link href="/auth">Личный кабинет</Link><Link href="/admin">Админ-панель</Link><Link href="/privacy">Политика данных</Link>
         </nav>
         <small className="social-disclaimer">* Instagram принадлежит Meta Platforms Inc., признанной экстремистской организацией, деятельность которой запрещена в России.</small>

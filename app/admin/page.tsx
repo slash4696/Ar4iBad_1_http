@@ -39,6 +39,7 @@ export default async function AdminPage() {
       <section className="dashboard-panel">
         <p className="session-label"><span className="signal-dot" /> Администрирование</p>
         <h1>Заявки и сообщения</h1>
+        <p><Link href="/admin/orders">Заказы и оплата ЮKassa ↗</Link></p>
         <p className="dashboard-email">{session.user.email}</p>
         <div className="admin-stats"><span>{rows.length} всего</span><span>{counts.new ?? 0} новых</span><span>{counts.in_progress ?? 0} в работе</span><span>{counts.done ?? 0} готово</span></div>
         {rows.length ? <div className="admin-leads">{rows.map((lead: {id:string; name:string; contact:string; style:string; message:string; status:string; telegram_status:string; created_at:Date}) => (
