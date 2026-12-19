@@ -1,6 +1,6 @@
 import pg from "pg";
-import { databaseOptions } from "./lib/database-options.mjs";
-import { payableOrderSql } from "./lib/payable-order.mjs";
+import { databaseOptions } from "../lib/database-options.mjs";
+import { payableOrderSql } from "../lib/payable-order.mjs";
 import { createHmac } from "node:crypto";
 const token = process.env.TELEGRAM_BOT_TOKEN;
 const owner = process.env.TELEGRAM_ADMIN_ID;
