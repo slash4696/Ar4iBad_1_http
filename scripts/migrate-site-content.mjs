@@ -48,6 +48,9 @@ CREATE TABLE IF NOT EXISTS telegram_payments (
  amount integer NOT NULL CHECK(amount > 0), disposition text NOT NULL CHECK(disposition IN ('accepted','refund_pending','refunded')),
  created_at timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE public.telegram_payments
+  ADD COLUMN IF NOT EXISTS client_notified_at timestamptz,
+  ADD COLUMN IF NOT EXISTS admin_notified_at timestamptz;
 CREATE UNIQUE INDEX IF NOT EXISTS telegram_one_accepted_payment ON telegram_payments(order_id) WHERE disposition='accepted';
 
     ALTER TABLE telegram_orders ADD COLUMN IF NOT EXISTS consent_at TIMESTAMPTZ;

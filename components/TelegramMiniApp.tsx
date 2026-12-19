@@ -110,7 +110,7 @@ function OrderReview({ order, initData, onAction }: { order: AdminOrder; initDat
         <div><strong>{name || "Пользователь Telegram"}</strong><small>{order.username ? `@${order.username}` : `ID ${order.telegramId}`}</small></div>
         <span className={`mini-status mini-status--${order.status}`}>{statusLabels[order.status]}</span>
       </div>
-      <p className="mini-order-meta">{formatDate(order.createdAt)} · {order.photoCount} фото · {formatOrderPrice(order)}</p>
+      <p className="mini-order-meta">№{order.id.slice(0, 8).toUpperCase()} · {formatDate(order.createdAt)} · {order.photoCount} фото · {formatOrderPrice(order)}</p>
       {order.wishes && <p className="mini-order-wishes">{order.wishes}</p>}
       <button className="mini-text-button" type="button" onClick={togglePhotos} disabled={loadingPhotos}>
         {loadingPhotos ? "Загружаю закрытые фото…" : photosVisible ? "Скрыть фото" : `Посмотреть фото (${order.photos.length})`}
@@ -308,7 +308,7 @@ export default function TelegramMiniApp({ deliveredPhotos }: { deliveredPhotos: 
         <section className="mini-history">
           {paymentError && <p role="alert">{paymentError}</p>}
           <div className="mini-section-heading"><h2>Мои заказы</h2><button type="button" onClick={() => void loadClientOrders(initData)}>Обновить</button><span>{clientOrders.length}</span></div>
-          {clientOrders.length === 0 ? <p className="mini-empty">Здесь появится статус отправленного заказа.</p> : <ul>{clientOrders.map((order) => <li key={order.id}><span><strong>{statusLabels[order.status]}</strong><small>{formatDate(order.createdAt)} · {order.photoCount} исходных фото</small></span><b>{formatOrderPrice(order)}</b>{order.status === "awaiting_payment" && order.priceStars && <button className="button button--lime" onClick={() => void pay(order.id)}>Оплатить {order.priceStars} ⭐</button>}</li>)}</ul>}
+          {clientOrders.length === 0 ? <p className="mini-empty">Здесь появится статус отправленного заказа.</p> : <ul>{clientOrders.map((order) => <li key={order.id}><span><strong>{statusLabels[order.status]}</strong><small>№{order.id.slice(0, 8).toUpperCase()} · {formatDate(order.createdAt)} · {order.photoCount} исходных фото</small></span><b>{formatOrderPrice(order)}</b>{order.status === "awaiting_payment" && order.priceStars && <button className="button button--lime" onClick={() => void pay(order.id)}>Оплатить {order.priceStars} ⭐</button>}</li>)}</ul>}
         </section>
 
         {isAdmin && <section className="mini-admin">
