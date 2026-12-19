@@ -95,3 +95,13 @@ test("admin route still serves legacy database photos and rejects non-admins", a
   assert.equal(response.headers.get("Cache-Control"), "private, no-store");
   assert.deepEqual(new Uint8Array(await response.arrayBuffer()), photo);
 });
+
+test("follow signed Disk redirects without forwarding the access token", async t => {
+  mockDisk(t, async (url, options) => {
+    if (url.hostname === "cloud-api.yandex.net") return Response.json({ href: "https://downloader.dst.yandex.ru/disk/photo" });
+    if (url.hostname === "downloader.dst.yandex.ru") return Response.redirect("https://storage.yandex.net/photo");
+    assert.equal(options.headers, undefined);
+    return new Response(Uint8Array.of(42));
+  });
+  assert.deepEqual(await downloadPhoto(key, 1), Uint8Array.of(42));
+});

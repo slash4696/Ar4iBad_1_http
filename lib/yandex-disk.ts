@@ -26,7 +26,10 @@ async function diskRequest(key: string, operation: "upload" | "download" | "dele
 async function transferUrl(key: string, action: "upload" | "download") {
   const response = await diskRequest(key, action);
   const link = await response.json();
-  const url = new URL(link.href);
+  return validateTransferUrl(new URL(link.href));
+}
+
+function validateTransferUrl(url: URL) {
   if (url.protocol !== "https:" || url.port || url.username || url.password ||
       !/\.(yandex\.net|yandex\.ru|yandex\.com)$/.test(url.hostname)) {
     throw Error("Unexpected Disk transfer host");
@@ -44,10 +47,17 @@ export async function uploadPhoto(key: string, bytes: Uint8Array) {
 
 export async function downloadPhoto(key: string, size: number) {
   if (!Number.isSafeInteger(size) || size < 1 || size > 4 * 1024 * 1024) throw Error("Invalid photo size");
-  const url = await transferUrl(key, "download");
-  const response = await fetch(url, {
-    headers: auth(), redirect: "error", cache: "no-store", signal: AbortSignal.timeout(15000),
-  });
+  let url = await transferUrl(key, "download");
+  const signal = AbortSignal.timeout(15000);
+  let response = await fetch(url, { headers: auth(), redirect: "manual", cache: "no-store", signal });
+  for (let count = 0; count < 5 && [301, 302, 303, 307, 308].includes(response.status); count++) {
+    const location = response.headers.get("location");
+    await response.body?.cancel();
+    if (!location) throw Error("Missing Disk redirect URL");
+    url = validateTransferUrl(new URL(location, url));
+    // Redirects are signed. Never forward the OAuth token to another endpoint.
+    response = await fetch(url, { redirect: "manual", cache: "no-store", signal });
+  }
   if (!response.ok || !response.body) throw Error("Disk download failed");
   const reader = response.body.getReader();
   const bytes = new Uint8Array(size);
