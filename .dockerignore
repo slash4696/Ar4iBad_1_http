@@ -7,3 +7,11 @@ node_modules
 sources
 assets
 *.log
+
+# Do not send local credentials or build output into a Docker build.
+.git
+node_modules
+.next
+.env
+.env.*
+!.env.example

@@ -23,9 +23,9 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    command: ["sh", "-c", "pnpm db:migrate && node server.js"]
+    command: ["sh", "-c", "pnpm db:migrate && node scripts/migrate-website-orders.mjs && node server.js"]
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
 
 volumes:
   portfolio_db:
