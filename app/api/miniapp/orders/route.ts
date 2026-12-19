@@ -1,3 +1,4 @@
+import { uploadPhoto, discardPhotos } from "@/lib/yandex-disk";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { site } from "@/lib/site";
@@ -110,6 +111,8 @@ export async function POST(request: Request) {
 
     const orderId = randomUUID();
     const client = await pool.connect();
+    const diskKeys: string[] = [];
+    let commitStarted = false;
     let clientName = user.firstName;
     let priceRub = 490;
     try {
@@ -132,16 +135,29 @@ export async function POST(request: Request) {
          VALUES ($1, $2, $3, $4, $5, $6, NOW(), 'awaiting_confirmation')`,
         [orderId, user.id, wishes, priceRub, site.service.priceStars, images.length],
       );
-      for (const image of images) {
+      const uploads = images.map(image => ({
+        ...image, key: `yadisk:${orderId}_${image.filename}`,
+      }));
+      // Finish all in-flight transfers before attempting cleanup on a partial failure.
+      const outcomes = await Promise.allSettled(uploads.map(async image => {
+        diskKeys.push(image.key);
+        await uploadPhoto(image.key, image.bytes);
+      }));
+      if (outcomes.some(result => result.status === "rejected")) {
+        throw new TelegramAuthError("Не удалось загрузить фото на Яндекс Диск. Попробуйте позже.", 503);
+      }
+      for (const image of uploads) {
         await client.query(
-          `INSERT INTO telegram_uploads (id, telegram_id, storage_key, content_type, size_bytes, order_id, photo_data)
-           VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-          [image.id, user.id, `${user.id}/${image.filename}`, image.contentType, image.bytes.byteLength, orderId, Buffer.from(image.bytes)],
+          `INSERT INTO telegram_uploads (id, telegram_id, storage_key, content_type, size_bytes, order_id)
+           VALUES ($1, $2, $3, $4, $5, $6)`,
+          [image.id, user.id, image.key, image.contentType, image.bytes.byteLength, orderId],
         );
       }
+      commitStarted = true;
       await client.query("COMMIT");
     } catch (error) {
       await client.query("ROLLBACK").catch(() => undefined);
+      if (!commitStarted) await discardPhotos(diskKeys);
       throw error;
     } finally {
       client.release();
