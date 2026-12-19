@@ -1,0 +1,31 @@
+import pg from "pg";
+import { databaseOptions } from "./lib/database-options.mjs";
+import { payableOrderSql } from "./lib/payable-order.mjs";
+import { createHmac } from "node:crypto";
+const token = process.env.TELEGRAM_BOT_TOKEN;
+const owner = process.env.TELEGRAM_ADMIN_ID;
+const id = process.argv[2];
+if (!id || !owner || !token) throw Error("Supply an owner test order ID and production bot configuration");
+const app = new URL(process.env.TELEGRAM_MINI_APP_URL);
+const hook = new URL("/api/telegram/webhook", app);
+const secret = createHmac("sha256", token).update("ismagic:webhook:v1").digest("hex");
+const probe = await fetch(hook, {method:"POST",headers:{"content-type":"application/json","x-telegram-bot-api-secret-token":secret},body:"{}"});
+if(probe.status !== 204) throw Error("Webhook readiness HTTP "+probe.status);
+const db = new pg.Client({...databaseOptions(process.env.DATABASE_URL),connectionTimeoutMillis:8000});
+await db.connect();
+try {
+ await db.query("BEGIN");
+ const fixture = await db.query("SELECT 1 FROM telegram_orders WHERE id=$1 AND telegram_id=$2 AND status='awaiting_payment' AND price_stars IS NULL AND checkout_id IS NULL AND wishes LIKE '%ISMAGIC-E2E%' FOR UPDATE",[id,owner]);
+ if(fixture.rowCount!==1) throw Error("Expected unpriced confirmed owner test order only");
+ await db.query("UPDATE telegram_orders SET status='awaiting_confirmation',price_stars=250 WHERE id=$1",[id]);
+ if((await db.query(payableOrderSql,[id,owner,250])).rowCount!==0) throw Error("Unconfirmed order passed eligibility");
+ console.log("Unconfirmed owner order blocked by Mini App invoice query");
+ await db.query("UPDATE telegram_orders SET status='awaiting_payment',updated_at=now() WHERE id=$1",[id]);
+ if((await db.query(payableOrderSql,[id,owner,250])).rowCount!==1) throw Error("Confirmed order not eligible");
+ await db.query("COMMIT");
+ console.log("Confirmed owner order eligible for 250 XTR");
+} finally {await db.end();}
+const response = await fetch("https://api.telegram.org/bot"+token+"/sendInvoice",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:owner,title:"Нейрофотосессия ISMAGIC",description:"Личная проверка оплаты подтверждённого заказа. При оплате будут списаны 250 звёзд.",payload:"ismagic:"+id,provider_token:"",currency:"XTR",prices:[{label:"Нейрофотосессия",amount:250}],start_parameter:"ismagic-order"})});
+const result = await response.json();
+if(!result.ok || result.result?.invoice?.currency!=="XTR" || result.result?.invoice?.total_amount!==250) throw Error("Telegram invoice failed: HTTP "+response.status);
+console.log("Telegram delivered native invoice for 250 XTR, message "+result.result.message_id);
