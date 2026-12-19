@@ -23,11 +23,15 @@ console.log("Bot menu verified for @" + me.username);
 const { createHmac } = await import("node:crypto");
 const hookUrl = new URL("/api/telegram/webhook", appUrl).href;
 const previous = await telegram("getWebhookInfo");
-if (previous.url && previous.url !== hookUrl) {
-  console.log("Existing webhook preserved on " + new URL(previous.url).hostname);
-} else {
-  const secret = createHmac("sha256", token).update("ismagic:webhook:v1").digest("hex");
-  await telegram("setWebhook", { url: hookUrl, secret_token: secret, allowed_updates: ["message"] });
-  if ((await telegram("getWebhookInfo")).url !== hookUrl) throw new Error("Webhook verification failed.");
-  console.log("Webhook verified for /start");
+const switchRequested = process.argv.includes("--switch-webhook");
+if (previous.url && previous.url !== hookUrl && !switchRequested) {
+  throw new Error("Another webhook is active. Use --switch-webhook to move this bot to Vercel.");
 }
+const secret = createHmac("sha256", token).update("ismagic:webhook:v1").digest("hex");
+const updates = ["message", "pre_checkout_query"];
+await telegram("setWebhook", { url: hookUrl, secret_token: secret, allowed_updates: updates, drop_pending_updates: false });
+const active = await telegram("getWebhookInfo");
+if (active.url !== hookUrl || !updates.every(type => active.allowed_updates?.includes(type))) {
+  throw new Error("Webhook or payment update subscription could not be verified.");
+}
+console.log("Verified Telegram webhook: " + hookUrl + " (message and pre_checkout_query)");
