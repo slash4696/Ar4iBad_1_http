@@ -84,7 +84,11 @@ export function isTelegramAdmin(userId: string): boolean {
 export function getTelegramUserFromRequest(request: Request): VerifiedTelegramUser {
   const authorization = request.headers.get("authorization");
   if (!authorization?.startsWith("tma ")) throw new TelegramAuthError("Откройте мини-приложение через Telegram.");
-  return verifyTelegramInitData(authorization.slice(4));
+  const user = verifyTelegramInitData(authorization.slice(4));
+  if (process.env.VERCEL_ENV === "preview" && !isTelegramAdmin(user.id)) {
+    throw new TelegramAuthError("Private ISMAGIC preview", 403);
+  }
+  return user;
 }
 
 export async function readBoundedRequest(request: Request, maxBytes: number): Promise<Request> {

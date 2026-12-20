@@ -5,6 +5,7 @@ import { getTelegramUserFromRequest, telegramErrorResponse, TelegramAuthError } 
 import { botCall, orderFromPayload, stars } from "@/lib/stars";
 
 export async function POST(request: Request, {params}: {params:Promise<{orderId:string}>}) {
+  if (process.env.VERCEL_ENV === "preview") return new Response(null, {status: 403});
   try {
     const user = getTelegramUserFromRequest(request);
     const {orderId} = await params;
