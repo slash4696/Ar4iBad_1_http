@@ -1,4 +1,5 @@
 "use client";
+import {WebAdmin} from "./WebOrder";
 
 import { site } from "@/lib/site";
 import Link from "next/link";
@@ -311,6 +312,7 @@ export default function TelegramMiniApp({ deliveredPhotos }: { deliveredPhotos: 
           {clientOrders.length === 0 ? <p className="mini-empty">Здесь появится статус отправленного заказа.</p> : <ul>{clientOrders.map((order) => <li key={order.id}><span><strong>{statusLabels[order.status]}</strong><small>№{order.id.slice(0, 8).toUpperCase()} · {formatDate(order.createdAt)} · {order.photoCount} исходных фото</small></span><b>{formatOrderPrice(order)}</b>{order.status === "awaiting_payment" && order.priceStars && <button className="button button--lime" onClick={() => void pay(order.id)}>Оплатить {order.priceStars} ⭐</button>}</li>)}</ul>}
         </section>
 
+        {isAdmin && process.env.NEXT_PUBLIC_WEB_ORDERS==="1" && <WebAdmin initData={initData}/>}
         {isAdmin && <section className="mini-admin">
           <div className="mini-section-heading"><div><p className="session-label"><span className="signal-dot" /> ДОСТУП ПО TELEGRAM ID</p><h2>Заказы клиентов</h2></div><button className="mini-text-button" type="button" onClick={() => void loadAdminOrders(initData)} disabled={adminLoading}>{adminLoading ? "Обновляю…" : "Обновить"}</button></div>
           {adminError && <p className="mini-error" role="alert">{adminError}</p>}

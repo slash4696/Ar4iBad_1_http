@@ -1,4 +1,5 @@
 "use client";
+import {WebOrder} from "./WebOrder";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -164,6 +165,7 @@ export default function PortfolioExperience({ content }: { content: SiteContent 
 
       <section className="order-section" id="order" aria-label="Заказ нейрофотосессии">
         <div className="section-shell bot-cta">
+          {process.env.NEXT_PUBLIC_WEB_ORDERS==="1" && <WebOrder/>}
           <a className="button button--lime" href={content.telegramBotUrl} target="_blank" rel="noopener noreferrer">Оставить заявку и отправить фото в Telegram <span aria-hidden="true">↗</span></a>
         </div>
       </section>

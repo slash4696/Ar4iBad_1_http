@@ -130,6 +130,14 @@ img { display: block; }
 
 .order-section { padding: 115px 0 124px; background: var(--ink-soft); }
 .bot-cta { display: grid; justify-items: start; gap: 20px; }
+.web-order {width:100%; display:grid; grid-template-columns:1fr 1fr; gap:5vw; padding-bottom:40px; border-bottom:1px solid #ffffff30}
+.web-order p {max-width:40ch; line-height:1.6; color:#bdc4bf}
+.web-order form,.web-order>div {display:grid; gap:20px; align-content:start; min-width:0}
+.web-order label {font-size:14px; line-height:1.55}
+.web-order input:not([type=checkbox]),.web-order textarea {display:block; width:100%; margin-top:8px; background:#ffffff08; color:inherit; border:1px solid #ffffff40; padding:12px; font:inherit}
+.web-order input::file-selector-button {margin-right:12px; padding:8px; cursor:pointer}
+.web-order a,.web-order button:not(.button) {color:var(--acid);text-decoration:underline}
+@media(max-width:800px){.web-order{grid-template-columns:1fr;gap:30px}}
 .bot-cta h2 { margin: 25px 0 0; font-size: clamp(48px, 7vw, 88px); line-height: .98; letter-spacing: -.075em; }
 .bot-cta h2 em { color: var(--acid); font-style: normal; }
 .bot-cta > p { max-width: 580px; margin: 0; color: #a3aaa5; }
